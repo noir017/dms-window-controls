@@ -13,4 +13,11 @@ PluginSettings {
         placeholder: Steps.DEFAULT_STEPS
         defaultValue: Steps.DEFAULT_STEPS
     }
+
+    ToggleSetting {
+        settingKey: "showOverview"
+        label: I18n.trFor("windowControls", "Show overview button")
+        description: I18n.trFor("windowControls", "Toggle compositor window overview from the bar. niri and mango only.")
+        defaultValue: true
+    }
 }

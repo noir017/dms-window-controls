@@ -1,10 +1,10 @@
 # Window Controls for DMS
 
-A [DMS](https://github.com/duxlabs-dev/dux-shell) bar widget with three buttons for the focused window: shrink, expand and close.
+A [DMS](https://github.com/duxlabs-dev/dux-shell) bar widget with buttons for the focused window: shrink, expand, close, and an optional compositor overview toggle (niri and mango).
 
 Shrink and expand step the window through widths: 1/4, 1/2, 3/4, full width, fullscreen. Full width fills the screen with the column and keeps the bars visible; fullscreen covers everything. Expand stops at fullscreen, shrink from fullscreen goes back to full width, and shrink stops at 1/4. A window between steps counts as the nearest one. The buttons gray out when there is nothing to do or no window has focus, and their tooltips say where they go.
 
-中文简介：DMS 顶栏插件「窗口控制」，三个按钮作用于当前聚焦窗口：缩小、扩大、关闭。缩小/扩大在 1/4、1/2、3/4、全宽、全屏之间切换（全宽是列铺满、栏仍可见；全屏盖住一切），扩大到全屏为止，从全屏缩小回到全宽，1/4 不再缩小；当前宽度按最接近的档位算。档位可在插件设置里改。没有聚焦窗口时按钮置灰，悬停有提示。提供 IPC，方便绑快捷键。
+中文简介：DMS 顶栏插件「窗口控制」，提供当前聚焦窗口的缩小、扩大、关闭按钮，以及可选的混成器窗口总览开关按钮（支持 niri 和 mango）。缩小/扩大在 1/4、1/2、3/4、全宽、全屏之间切换（全宽是列铺满、栏仍可见；全屏盖住一切），扩大到全屏为止，从全屏缩小回到全宽，1/4 不再缩小；当前宽度按最接近的档位算。档位和总览按钮显示可在插件设置里改。没有聚焦窗口时窗口操作按钮置灰，悬停有提示。提供 IPC，方便绑快捷键。
 
 ## Requirements
 
@@ -49,6 +49,7 @@ Set them in the plugin's settings as a list of widths, each a percentage or frac
 dms ipc call windowControls shrink
 dms ipc call windowControls expand
 dms ipc call windowControls close
+dms ipc call windowControls overview
 ```
 
 `shrink` and `expand` reply with the step they went to (`50%`, `fullscreen`, ...), `unchanged`, or `no focused window`. IPC works while the widget is on a bar.

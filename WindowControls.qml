@@ -18,6 +18,9 @@ PluginComponent {
 
     // niri can set widths; elsewhere shrink and expand step through normal, maximized and fullscreen.
     readonly property var backend: CompositorService.isNiri ? niri : toplevel
+    readonly property bool overviewSupported: CompositorService.isNiri || CompositorService.isMango
+    readonly property bool showOverview: overviewSupported && (root.pluginData.showOverview ?? true)
+    readonly property bool inOverview: overviewSupported && CompositorService.overviewActiveForScreen(root.parentScreen?.name)
     readonly property int stepIndex: backend.stepIndex
     readonly property int shrinkIndex: Steps.target(stepIndex, backend.steps.length, -1)
     readonly property int expandIndex: Steps.target(stepIndex, backend.steps.length, 1)
@@ -40,6 +43,14 @@ PluginComponent {
             return "no focused window";
         backend.close();
         return "closed";
+    }
+
+    function toggleOverview() {
+        if (!overviewSupported)
+            return "unsupported";
+        const next = !inOverview;
+        CompositorService.toggleOverview(root.parentScreen?.name);
+        return next ? "open" : "closed";
     }
 
     function stepLabel(index) {
@@ -120,34 +131,62 @@ PluginComponent {
         }
     }
 
-    readonly property var buttons: [
-        {
-            icon: "close_fullscreen",
-            active: shrinkIndex >= 0,
-            tooltip: shrinkIndex >= 0 ? I18n.trFor("windowControls", "Shrink to %1").arg(stepLabel(shrinkIndex)) : I18n.trFor("windowControls", "Shrink"),
-            hoverColor: Theme.widgetIconColor
-        },
-        {
-            icon: "open_in_full",
-            active: expandIndex >= 0,
-            tooltip: expandIndex >= 0 ? I18n.trFor("windowControls", "Expand to %1").arg(stepLabel(expandIndex)) : I18n.trFor("windowControls", "Expand"),
-            hoverColor: Theme.widgetIconColor
-        },
-        {
-            icon: "close",
-            active: backend.hasWindow,
-            tooltip: I18n.trFor("windowControls", "Close window"),
-            hoverColor: Theme.error
+    readonly property var buttons: {
+        const list = [];
+        if (showOverview) {
+            list.push({
+                action: "overview",
+                icon: "grid_view",
+                active: true,
+                tooltip: inOverview ? I18n.trFor("windowControls", "Close overview") : I18n.trFor("windowControls", "Overview"),
+                iconColor: inOverview ? Theme.primary : Theme.widgetIconColor,
+                hoverColor: inOverview ? Theme.primary : Theme.widgetIconColor
+            });
         }
-    ]
+        list.push(
+            {
+                action: "shrink",
+                icon: "close_fullscreen",
+                active: shrinkIndex >= 0,
+                tooltip: shrinkIndex >= 0 ? I18n.trFor("windowControls", "Shrink to %1").arg(stepLabel(shrinkIndex)) : I18n.trFor("windowControls", "Shrink"),
+                iconColor: Theme.widgetIconColor,
+                hoverColor: Theme.widgetIconColor
+            },
+            {
+                action: "expand",
+                icon: "open_in_full",
+                active: expandIndex >= 0,
+                tooltip: expandIndex >= 0 ? I18n.trFor("windowControls", "Expand to %1").arg(stepLabel(expandIndex)) : I18n.trFor("windowControls", "Expand"),
+                iconColor: Theme.widgetIconColor,
+                hoverColor: Theme.widgetIconColor
+            },
+            {
+                action: "close",
+                icon: "close",
+                active: backend.hasWindow,
+                tooltip: I18n.trFor("windowControls", "Close window"),
+                iconColor: Theme.widgetIconColor,
+                hoverColor: Theme.error
+            }
+        );
+        return list;
+    }
 
-    function press(index) {
-        if (index === 0)
+    function press(action) {
+        switch (action) {
+        case "overview":
+            toggleOverview();
+            break;
+        case "shrink":
             step(-1);
-        else if (index === 1)
+            break;
+        case "expand":
             step(1);
-        else
+            break;
+        case "close":
             closeWindow();
+            break;
+        }
     }
 
     horizontalBarPill: Component {
@@ -180,7 +219,7 @@ PluginComponent {
                             anchors.centerIn: parent
                             name: button.spec.icon
                             size: root.iconSize
-                            color: Theme.widgetIconColor
+                            color: button.spec.iconColor
                             opacity: button.spec.active ? 1 : 0.38
                         }
 
@@ -190,7 +229,7 @@ PluginComponent {
                             stateColor: button.spec.hoverColor
                             onClicked: {
                                 if (button.spec.active)
-                                    root.press(button.index);
+                                    root.press(button.spec.action);
                             }
                             onEntered: root.showTooltip(button, button.spec.tooltip)
                             onExited: root.hideTooltip()
@@ -249,6 +288,10 @@ PluginComponent {
 
         function close(): string {
             return root.closeWindow();
+        }
+
+        function overview(): string {
+            return root.toggleOverview();
         }
     }
 }

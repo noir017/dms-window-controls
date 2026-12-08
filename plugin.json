@@ -2,7 +2,7 @@
     "id": "windowControls",
     "name": "Window Controls",
     "description": "Shrink, expand and close the focused window from the bar",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "author": "dms-window-controls contributors",
     "type": "widget",
     "capabilities": ["dankbar-widget"],
